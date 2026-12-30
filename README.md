@@ -18,9 +18,9 @@ The version and store link above refer to the original project. This fork’s `a
 
 ## Features
 
-- **Feeding screen** - Log **Breast**, **Bottle**, or **Food**. In **Settings → Feeding options**, switch to **Left / Right** to log sides separately. Existing entries keep their original labels. Food is available in the feeding menu, including **Add manually**.
+- **Feeding screen** - **Left**, **Bottle**, and **Right** are the defaults. Choose **Breast** in **Settings → Feeding options** to log without a side. Turn on **Food** in **Settings → Enable feed types** to add it to the feeding menus, including **Add manually**.
 - **Feed type switches** - In **Settings → Enable feed types**, turn individual feeding choices on or off. Breast is used in Breast mode; Left and Right are used in Left / Right mode. Disabling a type hides it from new and manual entries without changing history.
-- **Diaper screen** - Choose **Pee**, **Poop**, or **Both** from the main button or menu. **Long-press** the diaper button to choose a type and add it manually. Older unspecified entries remain labeled **Diaper**.
+- **Diaper screen** - Log a single **Diaper** change by default. Choose **Pee / Poop / Both** in **Settings → Diaper options** to pick a type when logging now or manually. Existing records keep their original labels.
 - **Sleep screen** - Start a sleep now or choose a time today. When the latest sleep is open, end it now or choose a time today, or start a new sleep and leave the earlier one open. The end cannot precede its start; manual starts cannot precede the latest recorded start. Only the latest open sleep can be ended.
 - **Manual entry** - On Feeding or Diaper, choose **Add manually**, select a type, then pick a time from today. On Sleep, use **Start manually** or **End manually**.
 - **Three screens** - Swipe or use the watch controls to move between Feeding, Diaper, and Sleep; dots show which screen you're on.
@@ -52,7 +52,7 @@ The app targets a **broad set of current Garmin watches** (dozens of models - th
 
 ## How it works
 
-On touch watches, tap a feeding circle to log it, tap the diaper control to choose a type, or tap the top half of Sleep to open its menu. Food is in the feeding menu under **Start**. Long-press a feeding or diaper control for manual entry. Swipe up or down to switch screens, swipe left to open the menu, or tap the lower half for the current screen’s history.
+On touch watches, tap a feeding circle or the diaper control to log an entry, or tap the top half of Sleep to open its menu. With diaper types enabled, the diaper control opens the type menu. Long-press a feeding or diaper control for manual entry. Swipe up or down to switch screens, swipe left to open the menu, or tap the lower half for the current screen’s history.
 
 First run can show **two light overlays** in order: one points at opening the menu, the next mentions **long-press** for manual add. After that, they stay out of the way. For full wording, open **How it works** in the menu.
 
