@@ -46,7 +46,7 @@ The app targets a **broad set of current Garmin watches** (dozens of models - th
 - For an earlier time today, choose **Add manually**, then the type. Use **UP/DOWN** to adjust the time and **GPS** to advance or save. **BACK** cancels the time picker.
 - **History** and **Undo last** are in the same menu.
 - On the Sleep screen, **Start sleep** and **End sleep** use the current time; **Start manually** and **End manually** select a time today. Ending is offered only for the latest open sleep. Starting another leaves the previous sleep open, and only the latest can be ended. Sleep **Undo last** reopens an ended sleep, or removes its start if already open.
-- The round subscreen identifies the current screen with a bottle, droplet, or moon. These icons are specific to the `all-features` branch.
+- On watches with a usable round subscreen, a bottle, droplet, or moon identifies the current screen in place of its menu hint.
 
 ---
 
