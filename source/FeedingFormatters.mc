@@ -22,6 +22,24 @@ class FeedingFormatters {
         if (code == 4) {
             return "Diaper";
         }
+        if (code == 5) {
+            return "Sleep";
+        }
+        if (code == 6) {
+            return "Pee";
+        }
+        if (code == 7) {
+            return "Poop";
+        }
+        if (code == 8) {
+            return "Both";
+        }
+        if (code == 9) {
+            return "Breast";
+        }
+        if (code == 10) {
+            return "Food";
+        }
 
         if (code == "L" || code == :L) {
             return "Left";
@@ -92,7 +110,7 @@ class FeedingFormatters {
         }
 
         var n = code.toNumber();
-        return n == 1 || n == 2 || n == 3;
+        return n == 1 || n == 2 || n == 3 || n == 9 || n == 10;
     }
 
     function filterFeedingEntries(list) {
@@ -119,7 +137,8 @@ class FeedingFormatters {
             return false;
         }
 
-        return code.toNumber() == 4;
+        var n = code.toNumber();
+        return n == 4 || n == 6 || n == 7 || n == 8;
     }
 
     function filterDiaperEntries(list) {

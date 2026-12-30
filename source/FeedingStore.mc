@@ -4,7 +4,7 @@ import Toybox.Time;
 
 // Persistent, append-only feeding entry store backed by Application Storage.
 // Intended to be storage-safe even across builds: store only primitives and arrays/dictionaries.
-// entry["t"] is numeric: 1=Left, 2=Right, 3=Bottle, 4=Diaper.
+// 1=Left, 2=Right, 3=Bottle, 4=legacy Diaper, 6=Pee, 7=Poop, 8=Both, 9=Breast.
 class FeedingStore {
 
     var STORAGE_KEY = "feedings_v1";
@@ -12,7 +12,7 @@ class FeedingStore {
     var RECENT_FEEDINGS_KEY = "recent_feedings_v1";
     var RECENT_DIAPERS_KEY = "recent_diapers_v1";
     var RECENT_CACHE_VERSION_KEY = "recent_cache_version_v1";
-    var RECENT_CACHE_VERSION = 2;
+    var RECENT_CACHE_VERSION = 5;
 
     hidden static var _memList = null;
     hidden static var _memReady = false;
@@ -246,7 +246,7 @@ class FeedingStore {
         }
 
         var n = _toNumberOrNull(v);
-        if (n == 1 || n == 2 || n == 3 || n == 4) {
+        if (n == 1 || n == 2 || n == 3 || n == 4 || n == 6 || n == 7 || n == 8 || n == 9 || n == 10) {
             return n;
         }
 
@@ -264,11 +264,11 @@ class FeedingStore {
         }
 
         if (mode == 1) {
-            return t == 1 || t == 2 || t == 3;
+            return t == 1 || t == 2 || t == 3 || t == 9 || t == 10;
         }
 
         if (mode == 2) {
-            return t == 4;
+            return t == 4 || t == 6 || t == 7 || t == 8;
         }
 
         return true;
@@ -369,7 +369,7 @@ class FeedingStore {
         }
 
         var n = typeCode.toNumber();
-        return n == 1 || n == 2 || n == 3 || n == 4;
+        return n == 1 || n == 2 || n == 3 || n == 4 || n == 6 || n == 7 || n == 8 || n == 9 || n == 10;
     }
 
     function _isValidTimestamp(timestamp) {
@@ -417,9 +417,9 @@ class FeedingStore {
 
             var match = false;
             if (screen == 1) {
-                match = (t == 1 || t == 2 || t == 3);
+                match = (t == 1 || t == 2 || t == 3 || t == 9 || t == 10);
             } else if (screen == 2) {
-                match = (t == 4);
+                match = (t == 4 || t == 6 || t == 7 || t == 8);
             }
 
             if (match) {

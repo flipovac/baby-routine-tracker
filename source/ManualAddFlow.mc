@@ -27,6 +27,16 @@ class ManualFeedingTypeDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item) {
         var id = item.getId();
 
+        if (id == :manualFeedFood) {
+            HapticHelper.subtleActionPulse();
+            ManualAddFlow.openTimeSelector(10, 2);
+            return;
+        }
+        if (id == :manualFeedBreast) {
+            HapticHelper.subtleActionPulse();
+            ManualAddFlow.openTimeSelector(9, 2);
+            return;
+        }
         if (id == :manualFeedLeft) {
             HapticHelper.subtleActionPulse();
             ManualAddFlow.openTimeSelector(1, 2);
@@ -43,6 +53,25 @@ class ManualFeedingTypeDelegate extends WatchUi.Menu2InputDelegate {
             return;
         }
 
+        WatchUi.popView(WatchUi.SLIDE_DOWN);
+    }
+}
+
+class ManualDiaperTypeDelegate extends WatchUi.Menu2InputDelegate {
+    var _popCount;
+
+    function initialize(popCount) {
+        Menu2InputDelegate.initialize();
+        _popCount = popCount;
+    }
+
+    function onSelect(item) {
+        var diaperType = DiaperActions.typeForMenu(item.getId());
+        if (diaperType != null) {
+            HapticHelper.subtleActionPulse();
+            ManualAddFlow.openTimeSelector(diaperType, _popCount);
+            return;
+        }
         WatchUi.popView(WatchUi.SLIDE_DOWN);
     }
 }
@@ -364,26 +393,36 @@ class ManualTimeStepView extends WatchUi.View {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;
+        var settings = System.getDeviceSettings();
+        var compact = settings.screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON;
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(
-            cx,
+            compact ? w * 32 / 100 : cx,
             h * 19 / 100,
-            Graphics.FONT_SMALL,
+            w < 200 ? Graphics.FONT_TINY : Graphics.FONT_SMALL,
             _state.stepTitle(_step),
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
-        dc.drawLine(w * 22 / 100, h * 26 / 100, w * 78 / 100, h * 26 / 100);
+        dc.drawLine(w * (compact ? 8 : 22) / 100, h * 26 / 100,
+            w * (compact ? 56 : 78) / 100, h * 26 / 100);
 
         var metrics = _timeMetrics(dc, w);
         var previewX = metrics["activeCenter"];
         _drawPreview(dc, previewX, h * 39 / 100, 1);
         _drawMainValue(dc, w, h, metrics);
         _drawPreview(dc, previewX, h * 76 / 100, -1);
-        _drawConfirmAffordance(dc, w, h);
+        if (settings.isTouchScreen) {
+            _drawConfirmAffordance(dc, w, h);
+        } else {
+            var hint = _state.nextStep(_step) == null ? "Select: Save" : "Select: Next";
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            dc.drawText(cx, h * 90 / 100, Graphics.FONT_XTINY, hint,
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     function _drawPreview(dc, x, y, delta) {
@@ -466,7 +505,9 @@ class ManualTimeStepView extends WatchUi.View {
     function _timeMetrics(dc, w) {
         var font = _mainFontFor(dc, w, _state.timeLabel());
         var gap = w * 7 / 100;
-        if (gap < 18) {
+        if (w < 200) {
+            gap = 4;
+        } else if (gap < 18) {
             gap = 18;
         }
         if (gap > 30) {
@@ -487,7 +528,7 @@ class ManualTimeStepView extends WatchUi.View {
             var ampmText = _state.valueLabel(:ampm, _state.currentStepValue(:ampm));
             var ampmW = dc.getTextWidthInPixels(ampmText, Graphics.FONT_SMALL);
             var ampmGap = gap * 2 / 3;
-            if (ampmGap < 10) {
+            if (w >= 200 && ampmGap < 10) {
                 ampmGap = 10;
             }
 
@@ -540,6 +581,9 @@ class ManualTimeStepView extends WatchUi.View {
     }
 
     function _mainFontFor(dc, w, text) {
+        if (w < 200) {
+            return Graphics.FONT_MEDIUM;
+        }
         var maxW = w * 84 / 100;
         if (dc.getTextWidthInPixels(text, Graphics.FONT_NUMBER_MEDIUM) <= maxW) {
             return Graphics.FONT_NUMBER_MEDIUM;
@@ -727,9 +771,22 @@ class ManualTimeStepDelegate extends WatchUi.BehaviorDelegate {
             return;
         }
 
-        if (!_state.didAdd && (new FeedingStore()).appendAt(_state.typeCode, _state.timestamp())) {
+        var saved = false;
+        if (!_state.didAdd) {
+            if (_state.typeCode == :sleepStart) {
+                saved = (new SleepStore()).startAt(_state.timestamp());
+            } else if (_state.typeCode == :sleepEnd) {
+                saved = (new SleepStore()).endAt(_state.timestamp());
+            } else {
+                saved = (new FeedingStore()).appendAt(_state.typeCode, _state.timestamp());
+            }
+        }
+        if (saved) {
             _state.didAdd = true;
             HapticHelper.subtleActionPulse();
+        } else if (!_state.didAdd) {
+            SleepError.show();
+            return;
         }
         _returnToMainScreen();
     }

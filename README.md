@@ -16,10 +16,12 @@ Baby Routine is a **Garmin Connect IQ** watch app for logging **feeding** (left,
 
 ## Features
 
-- **Feeding screen** - Tap **Left**, **Bottle**, or **Right** (on supported watches). Recent feeding activity and a simple timer-style hint on the main row; only feeding events show here. **Long-press** a circle to **add a feeding manually** (time from today).
-- **Diaper screen** - Log a change with the main button or via the menu. **Long-press** the diaper button to **add manually** with a chosen time.
+- **Feeding screen** - Log **Breast**, **Bottle**, or **Food**. In **Settings → Feeding options**, switch to **Left / Right** to log sides separately. Existing entries keep their original labels. Food is available in the feeding menu, including **Add manually**.
+- **Feed type switches** - In **Settings → Enable feed types**, turn individual feeding choices on or off. Breast is used in Breast mode; Left and Right are used in Left / Right mode. Disabling a type hides it from new and manual entries without changing history.
+- **Diaper screen** - Choose **Pee**, **Poop**, or **Both** from the main button or menu. **Long-press** the diaper button to choose a type and add it manually. Older unspecified entries remain labeled **Diaper**.
+- **Sleep screen** - Start a sleep now or choose a time today. When the latest sleep is open, end it now or choose a time today, or start a new sleep and leave the earlier one open. The end cannot precede its start; manual starts cannot precede the latest recorded start. Only the latest open sleep can be ended.
 - **Manual entry** - From the menu, **Add manually** (feeding type first on the feeding screen, or straight to the time picker on the diaper screen). Entries are stored with the time you pick and stay **sorted by time** in the log.
-- **Two screens** - Swipe or use the watch controls to move between Feeding and Diaper; dots show which screen you're on.
+- **Three screens** - Swipe or use the watch controls to move between Feeding, Diaper, and Sleep; dots show which screen you're on.
 - **Menu** - Undo, **Start** (feeding types) or **Add diaper**, **Add manually**, **History** (for the current screen), **History (all)**, **Settings**, **How it works**, and **About**. Open it with the **Menu** button, **swipe left**, or **Enter** where that applies.
 - **Default start screen** - In **Settings**, choose whether the app opens on **Feeding** or **Diaper**.
 - **History** - Filtered lists by screen, or a combined timeline; grouped by day with **entry counts** per day.
@@ -34,6 +36,14 @@ Baby Routine is a **Garmin Connect IQ** watch app for logging **feeding** (left,
 ## Device Support
 
 The app targets a **broad set of current Garmin watches** (dozens of models - think fēnix 6-8, Forerunner 165 through 970, Venu 3/4, vívoactive 5, Enduro 3, and similar). **Not every listed model has been tested on the wrist**; if you care about a specific watch, try it there before you rely on it. Requirements follow **Garmin Connect IQ** for your device generation.
+
+### Instinct 2 buttons
+
+- Press **UP** or **DOWN** to switch between Feeding, Diaper, and Sleep.
+- Press **GPS** (the upper-right Select button) to open the current screen's menu. Use **UP/DOWN** to highlight **Left**, **Bottle**, **Right**, **Pee**, **Poop**, or **Both**, then press **GPS** again to log it.
+- For an earlier time today, choose **Add manually**, then the type. Use **UP/DOWN** to adjust the time and **GPS** to advance or save. **BACK** cancels the time picker.
+- **History** and **Undo last** are in the same menu.
+- On the Sleep screen, **Start sleep** and **End sleep** use the current time; **Start manually** and **End manually** select a time today. Ending is offered only for the latest open sleep. Starting another leaves the previous sleep open, and only the latest can be ended. Sleep **Undo last** reopens an ended sleep, or removes its start if already open.
 
 ---
 

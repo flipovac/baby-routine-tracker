@@ -29,25 +29,26 @@ class SecondScreenView extends WatchUi.View {
 
         var diapers = _store.loadRecentDiapers();
         var diapersArr = diapers as Array;
+        var usesTouch = System.getDeviceSettings().isTouchScreen;
 
         var mainRowText;
         var lower0;
         var lower1;
         if (diapersArr.size() == 0) {
-            mainRowText = "Start - Tap button";
+            mainRowText = usesTouch ? "Start - Tap button" : "No diapers yet";
             lower0 = "";
             lower1 = "";
         } else {
             var latestIndex = diapersArr.size() - 1;
             var latestTs = _fmt.entryTs(diapersArr[latestIndex]);
-            mainRowText = _formatMainRowTimeFromTs(latestTs) + " - Diaper";
+            mainRowText = _formatMainRowTimeFromTs(latestTs) + " - " + _fmt.typeLabel(_fmt.entryType(diapersArr[latestIndex]));
             if (diapersArr.size() >= 2) {
-                lower0 = "- " + _formatMainRowTimeFromTs(_fmt.entryTs(diapersArr[latestIndex - 1])) + " -";
+                lower0 = _formatMainRowTimeFromTs(_fmt.entryTs(diapersArr[latestIndex - 1])) + " - " + _fmt.typeLabel(_fmt.entryType(diapersArr[latestIndex - 1]));
             } else {
                 lower0 = "";
             }
             if (diapersArr.size() >= 3) {
-                lower1 = "- " + _formatMainRowTimeFromTs(_fmt.entryTs(diapersArr[latestIndex - 2])) + " -";
+                lower1 = _formatMainRowTimeFromTs(_fmt.entryTs(diapersArr[latestIndex - 2])) + " - " + _fmt.typeLabel(_fmt.entryType(diapersArr[latestIndex - 2]));
             } else {
                 lower1 = "";
             }
@@ -61,13 +62,18 @@ class SecondScreenView extends WatchUi.View {
         var mainCenterX = w / 2 + w * 2 / 100;
 
         _drawTime(dc, w, h);
-        _drawDiaperButton(dc, w, h);
+        if (usesTouch) {
+            _drawDiaperButton(dc, w, h);
+        } else if (!SubscreenIcons.available()) {
+            (new MainScreenTimeDisplay()).drawLogHint(dc, w, h, "Select for diaper");
+        }
         _drawDivider(dc, w, h);
         _drawMainRow(dc, mainCenterX, highlightRowY, mainRowText);
         _drawSecondDivider(dc, w, h);
         _drawLowerRows(dc, w, h, lower0, lower1);
 
         _screenDots.draw(dc, w, h, _screenIndex, highlightRowY);
+        SubscreenIcons.draw(dc, 2);
     }
 
     function _drawTime(dc, screenWidth, screenHeight) {
@@ -129,7 +135,7 @@ class SecondScreenView extends WatchUi.View {
             btnCenterX,
             rowY,
             Graphics.FONT_SMALL,
-            "Diaper change",
+            "Choose diaper",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
     }
@@ -141,11 +147,15 @@ class SecondScreenView extends WatchUi.View {
     }
 
     function _drawMainRow(dc, centerX, highlightRowY, text) {
+        var font = Graphics.FONT_MEDIUM;
+        if (dc.getWidth() < 200 && dc.getTextWidthInPixels(text, font) > dc.getWidth() * 76 / 100) {
+            font = Graphics.FONT_SMALL;
+        }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(
             centerX,
             highlightRowY,
-            Graphics.FONT_MEDIUM,
+            font,
             text,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );

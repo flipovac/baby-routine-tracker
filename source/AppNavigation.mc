@@ -68,7 +68,7 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
         if (_screen == 2) {
             if (new DiaperTouchLayout().hitDiaperButton(x, y, ds.screenWidth, h)) {
                 HapticHelper.subtleActionPulse();
-                (new DiaperActions()).completeAddDiaper();
+                _pushScreenMenu();
                 return true;
             }
             if (_isBottomHalfTap(y, h)) {
@@ -79,6 +79,14 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
             return false;
         }
 
+        if (_screen == 3) {
+            if (_isBottomHalfTap(y, h)) {
+                _openScreenFilteredHistory();
+            } else {
+                _pushScreenMenu();
+            }
+            return true;
+        }
         return false;
     }
 
@@ -100,7 +108,8 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
         } else if (_screen == 2) {
             if (new DiaperTouchLayout().hitDiaperButton(x, y, ds.screenWidth, h)) {
                 _markHoldHandled();
-                ManualAddFlow.openTimeSelector(4, 0);
+                WatchUi.pushView(MainMenuBuilder.buildManualDiaperTypeMenu(),
+                    new ManualDiaperTypeDelegate(1), WatchUi.SLIDE_UP);
                 HapticHelper.subtleActionPulse();
                 return true;
             }
@@ -140,6 +149,8 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
         var hm;
         if (_screen == 2) {
             hm = HistoryView.build(:diaperOnly);
+        } else if (_screen == 3) {
+            hm = HistoryView.build(:sleepOnly);
         } else {
             hm = HistoryView.build(:feedingOnly);
         }
@@ -154,8 +165,7 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
         var k = keyEvent.getKey();
 
         if (k == WatchUi.KEY_ENTER) {
-            _pushScreenMenu();
-            return true;
+            return onSelect();
         }
 
         if (k == WatchUi.KEY_ESC) {
@@ -180,6 +190,11 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    function onSelect() {
+        _pushScreenMenu();
+        return true;
+    }
+
     // Called after onboarding overlay pops so menu opens (same as hotspot / SWIPE_LEFT / KEY_ENTER).
     function openScreenMenu() {
         _pushScreenMenu();
@@ -192,45 +207,21 @@ class CircularNavDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function _goNext() {
-        if (_screen == 1) {
-            HapticHelper.subtleActionPulse();
-            if (_navMode == :switch) {
-                WatchUi.switchToView(new SecondScreenView(), new CircularNavDelegate(2, :switch), WatchUi.SLIDE_IMMEDIATE);
-            } else {
-                WatchUi.pushView(new SecondScreenView(), new CircularNavDelegate(2, :stack), WatchUi.SLIDE_IMMEDIATE);
-            }
-        } else if (_screen == 2) {
-            HapticHelper.subtleActionPulse();
-            if (_navMode == :switch) {
-                WatchUi.switchToView(new HelloGarminView(), new CircularNavDelegate(1, :switch), WatchUi.SLIDE_IMMEDIATE);
-            } else {
-                // v1.0: two-screen flow only (no third screen).
-                WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            }
-        } else {
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-        }
+        _showScreen(_screen == 3 ? 1 : _screen + 1);
     }
 
     function _goPrev() {
-        if (_screen == 1) {
-            HapticHelper.subtleActionPulse();
-            if (_navMode == :switch) {
-                WatchUi.switchToView(new SecondScreenView(), new CircularNavDelegate(2, :switch), WatchUi.SLIDE_IMMEDIATE);
-            } else {
-                // v1.0: two-screen flow only (no third screen).
-                WatchUi.pushView(new SecondScreenView(), new CircularNavDelegate(2, :stack), WatchUi.SLIDE_IMMEDIATE);
-            }
-        } else if (_screen == 2) {
-            HapticHelper.subtleActionPulse();
-            if (_navMode == :switch) {
-                WatchUi.switchToView(new HelloGarminView(), new CircularNavDelegate(1, :switch), WatchUi.SLIDE_IMMEDIATE);
-            } else {
-                WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
-            }
+        _showScreen(_screen == 1 ? 3 : _screen - 1);
+    }
+
+    function _showScreen(screen) {
+        HapticHelper.subtleActionPulse();
+        if (screen == 1) {
+            WatchUi.switchToView(new HelloGarminView(), new CircularNavDelegate(1, :switch), WatchUi.SLIDE_IMMEDIATE);
+        } else if (screen == 2) {
+            WatchUi.switchToView(new SecondScreenView(), new CircularNavDelegate(2, :switch), WatchUi.SLIDE_IMMEDIATE);
         } else {
-            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            WatchUi.switchToView(new ThirdScreenView(), new CircularNavDelegate(3, :switch), WatchUi.SLIDE_IMMEDIATE);
         }
     }
 }

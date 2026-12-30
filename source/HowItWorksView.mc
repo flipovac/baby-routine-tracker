@@ -1,4 +1,5 @@
 import Toybox.Graphics;
+import Toybox.System;
 import Toybox.WatchUi;
 
 class HowItWorksView extends WatchUi.View {
@@ -18,11 +19,41 @@ class HowItWorksView extends WatchUi.View {
     }
 
     function _lines() {
+        if (!System.getDeviceSettings().isTouchScreen) {
+            return [
+                "UP / DOWN:",
+                "Switch screens",
+                "",
+                "SELECT opens menu",
+                "Choose Breast, Bottle,",
+                "or Food for feeding",
+                "Pee, Poop, Both",
+                "Settings can enable",
+                "Left / Right",
+                "",
+                "For an earlier time:",
+                "Choose Add manually",
+                "UP / DOWN sets time",
+                "SELECT steps / saves",
+                "BACK cancels",
+                "",
+                "Sleep menu: start or",
+                "end the latest sleep",
+                "Manual time is today",
+                "",
+                "Undo last removes",
+                "latest entry here",
+                "",
+                "See History for logs"
+            ];
+        }
         return [
             "Track feeding and",
             "diaper events",
             "",
             "Feeding screen:",
+            "Br = breast, Bo = bottle",
+            "Settings can enable:",
             "L = left side feeding",
             "R = right side feeding",
             "B = bottle feeding",
@@ -31,15 +62,21 @@ class HowItWorksView extends WatchUi.View {
             "timer only, not saved",
             "",
             "Diaper screen:",
-            "Tap Diaper change button",
+            "Tap and choose",
+            "Pee, Poop, or Both",
+            "",
+            "Sleep screen:",
+            "Tap top for sleep menu",
+            "Start or end sleep",
+            "Manual time is today",
             "",
             "Add manually:",
             "Menu Add manually",
-            "or hold L / B / R / Diaper",
+            "or hold a feeding button",
             "Choose time from today",
             "",
             "Each tap saves a start time",
-            "No end times are tracked",
+            "Sleep can have an end",
             "",
             "Menu Undo last removes",
             "latest entry here",
@@ -62,9 +99,10 @@ class HowItWorksView extends WatchUi.View {
             titleY = 16;
         }
 
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+        var compact = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(
-            w / 2,
+            compact ? w * 32 / 100 : w / 2,
             titleY,
             Graphics.FONT_TINY,
             "How it works",
@@ -74,7 +112,7 @@ class HowItWorksView extends WatchUi.View {
         var font = Graphics.FONT_XTINY;
         var lineH = dc.getFontHeight(font) + 4;
         _scrollLineStep = lineH;
-        var startY = h * 24 / 100;
+        var startY = h * (compact ? 40 : 24) / 100;
         var x = w * 12 / 100;
         if (x < 12) {
             x = 12;

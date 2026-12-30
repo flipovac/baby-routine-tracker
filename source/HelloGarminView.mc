@@ -33,7 +33,13 @@ class HelloGarminView extends WatchUi.View {
     }
 
     function onShow() {
-        WatchUi.animate(self, :_animTick, WatchUi.ANIM_TYPE_LINEAR, 0, 1, 3600.0, null);
+        if (WatchUi has :animate) {
+            WatchUi.animate(self, :_animTick, WatchUi.ANIM_TYPE_LINEAR, 0, 1, 3600.0, null);
+        }
+
+        if (!System.getDeviceSettings().isTouchScreen) {
+            return;
+        }
 
         if ((new OnboardingHintStore()).isManualAddHelperPending()) {
             if (!_manualHelperDelayStarted) {
@@ -72,7 +78,9 @@ class HelloGarminView extends WatchUi.View {
     }
 
     function onHide() {
-        WatchUi.cancelAllAnimations();
+        if (WatchUi has :cancelAllAnimations) {
+            WatchUi.cancelAllAnimations();
+        }
     }
 
     // Circle flash state (optional). Not invoked from current FeedingActions paths; kept for layout/animation hooks.
@@ -101,7 +109,7 @@ class HelloGarminView extends WatchUi.View {
         var lowerTexts = _buildLowerRowTexts(entries) as Array;
 
         var highlightRowY = screenHeight * 58 / 100;
-        var maxMainWidth = screenWidth * 94 / 100;
+        var maxMainWidth = screenWidth * (screenWidth < 200 ? 76 : 94) / 100;
         var mainCenterX = screenWidth / 2 + screenWidth * 2 / 100;
 
         var highlightFont;
@@ -119,18 +127,44 @@ class HelloGarminView extends WatchUi.View {
         }
 
         _drawTime(dc, screenWidth, screenHeight);
-        _drawTopCircles(dc, screenWidth, screenHeight);
+        if (System.getDeviceSettings().isTouchScreen) {
+            _drawTopCircles(dc, screenWidth, screenHeight);
+        } else if (!SubscreenIcons.available()) {
+            (new MainScreenTimeDisplay()).drawLogHint(dc, screenWidth, screenHeight, "Select to feed");
+        }
         _drawDivider(dc, screenWidth, screenHeight);
         _drawMiddleHighlightedRow(dc, mainCenterX, highlightRowY, highlightFont, mainHP[0], mainHP[1], mainHP[2]);
         _drawSecondDivider(dc, screenWidth, screenHeight);
         _drawLowerRows(dc, screenWidth, screenHeight, lowerTexts[0], lowerTexts[1]);
 
         _screenDots.draw(dc, screenWidth, screenHeight, _screenIndex, highlightRowY);
+        SubscreenIcons.draw(dc, 1);
     }
 
     function _drawTopCircles(dc, screenWidth, screenHeight) {
         var rowY = screenHeight * 31 / 100;
         var circleRadius = screenWidth * 12 / 100;
+        var settings = new AppSettingsStore();
+        if (!settings.showFeedingSides()) {
+            var breastX = screenWidth * 35 / 100;
+            var newBottleX = screenWidth * 65 / 100;
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
+            if (settings.isFeedingEnabled(9)) {
+                dc.fillCircle(breastX, rowY, circleRadius);
+            }
+            if (settings.isFeedingEnabled(3)) {
+                dc.fillCircle(newBottleX, rowY, circleRadius);
+            }
+            if (settings.isFeedingEnabled(9)) {
+                dc.setColor(Graphics.COLOR_DK_GREEN, Graphics.COLOR_LT_GRAY);
+                dc.drawText(breastX, rowY, Graphics.FONT_SMALL, "Br", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+            if (settings.isFeedingEnabled(3)) {
+                dc.setColor(Graphics.COLOR_DK_BLUE, Graphics.COLOR_LT_GRAY);
+                dc.drawText(newBottleX, rowY, Graphics.FONT_SMALL, "Bo", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            }
+            return;
+        }
         var leftX = screenWidth * 24 / 100;
         var bottleX = screenWidth * 50 / 100;
         var rightX = screenWidth * 76 / 100;
@@ -139,21 +173,24 @@ class HelloGarminView extends WatchUi.View {
         var fillB = _flashCircleCode == 3 ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
         var fillR = _flashCircleCode == 2 ? Graphics.COLOR_WHITE : Graphics.COLOR_LT_GRAY;
 
-        dc.setColor(fillL, Graphics.COLOR_BLACK);
-        dc.fillCircle(leftX, rowY, circleRadius);
-        dc.setColor(fillB, Graphics.COLOR_BLACK);
-        dc.fillCircle(bottleX, rowY, circleRadius);
-        dc.setColor(fillR, Graphics.COLOR_BLACK);
-        dc.fillCircle(rightX, rowY, circleRadius);
-
-        dc.setColor(Graphics.COLOR_DK_GREEN, fillL);
-        dc.drawText(leftX, rowY, Graphics.FONT_MEDIUM, "L", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-        dc.setColor(Graphics.COLOR_DK_BLUE, fillB);
-        dc.drawText(bottleX, rowY, Graphics.FONT_MEDIUM, "B", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-        dc.setColor(Graphics.COLOR_DK_GREEN, fillR);
-        dc.drawText(rightX, rowY, Graphics.FONT_MEDIUM, "R", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (settings.isFeedingEnabled(1)) {
+            dc.setColor(fillL, Graphics.COLOR_BLACK);
+            dc.fillCircle(leftX, rowY, circleRadius);
+            dc.setColor(Graphics.COLOR_DK_GREEN, fillL);
+            dc.drawText(leftX, rowY, Graphics.FONT_MEDIUM, "L", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+        if (settings.isFeedingEnabled(3)) {
+            dc.setColor(fillB, Graphics.COLOR_BLACK);
+            dc.fillCircle(bottleX, rowY, circleRadius);
+            dc.setColor(Graphics.COLOR_DK_BLUE, fillB);
+            dc.drawText(bottleX, rowY, Graphics.FONT_MEDIUM, "B", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+        if (settings.isFeedingEnabled(2)) {
+            dc.setColor(fillR, Graphics.COLOR_BLACK);
+            dc.fillCircle(rightX, rowY, circleRadius);
+            dc.setColor(Graphics.COLOR_DK_GREEN, fillR);
+            dc.drawText(rightX, rowY, Graphics.FONT_MEDIUM, "R", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     function _drawTime(dc, screenWidth, screenHeight) {
@@ -263,15 +300,18 @@ class HelloGarminView extends WatchUi.View {
         var probeLeft;
         var probeRight;
         var probeBottle;
+        var probeFood;
         if (elapsed <= 60) {
             var suf = " - " + elapsed.toString() + "m";
             probeLeft = hhmm + " - Left" + suf;
             probeRight = hhmm + " - Right" + suf;
             probeBottle = hhmm + " - Bottle" + suf;
+            probeFood = hhmm + " - Food" + suf;
         } else {
             probeLeft = hhmm + " - Left";
             probeRight = hhmm + " - Right";
             probeBottle = hhmm + " - Bottle";
+            probeFood = hhmm + " - Food";
         }
 
         var fonts = [Graphics.FONT_MEDIUM, Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY] as Array;
@@ -281,12 +321,16 @@ class HelloGarminView extends WatchUi.View {
             var wL = dc.getTextWidthInPixels(probeLeft, candidate);
             var wR = dc.getTextWidthInPixels(probeRight, candidate);
             var wB = dc.getTextWidthInPixels(probeBottle, candidate);
+            var wF = dc.getTextWidthInPixels(probeFood, candidate);
             var wMax = wL;
             if (wR > wMax) {
                 wMax = wR;
             }
             if (wB > wMax) {
                 wMax = wB;
+            }
+            if (wF > wMax) {
+                wMax = wF;
             }
             if (wMax <= maxWidth) {
                 return candidate;
@@ -326,15 +370,15 @@ class HelloGarminView extends WatchUi.View {
         var sec = Time.now().value();
         var timerUseWhite = (sec % 2) == 0;
 
-        if (entries == null) {
-            return ["Tap L/Bottle/R", "", timerUseWhite];
+        if (entries == null || entries.size() == 0) {
+            var hint = "No feedings yet";
+            if (System.getDeviceSettings().isTouchScreen) {
+                hint = "No feedings yet";
+            }
+            return [hint, "", timerUseWhite];
         }
 
         var ent = entries as Array;
-        if (ent.size() == 0) {
-            return ["Tap L/Bottle/R", "", timerUseWhite];
-        }
-
         var latest = ent[ent.size() - 1];
         var latestTs = _fmt.entryTs(latest);
         var baseLabel = _fmt.typeLabel(_fmt.entryType(latest));

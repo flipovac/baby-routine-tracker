@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Math;
+import Toybox.System;
 
 // Small vertical dot stack: index 1 = top, 2 = middle, 3 = bottom.
 // Fixed dot size and left gutter — not derived from text width or content.
@@ -35,16 +36,22 @@ class ScreenIndicator {
         // Nudge stack up slightly so dots match perceived vertical center of row text.
         var stackYOffset = screenHeight * 65 / 1000;
 
+        var monochrome = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON;
         var i;
         // v1.0: two active screens (third indicator disabled).
-        for (i = 1; i <= 2; i += 1) {
+        for (i = 1; i <= 3; i += 1) {
             var y = highlightRowY + (i - 1) * spacing - stackYOffset;
-            if (i == activeScreen) {
-                dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_BLACK);
+            if (monochrome) {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+                if (i == activeScreen) {
+                    dc.fillCircle(dotCx, y, dotR);
+                } else {
+                    dc.drawCircle(dotCx, y, dotR);
+                }
             } else {
-                dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_BLACK);
+                dc.setColor(i == activeScreen ? Graphics.COLOR_ORANGE : Graphics.COLOR_YELLOW, Graphics.COLOR_BLACK);
+                dc.fillCircle(dotCx, y, dotR);
             }
-            dc.fillCircle(dotCx, y, dotR);
         }
     }
 }

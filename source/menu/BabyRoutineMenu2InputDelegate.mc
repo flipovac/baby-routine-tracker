@@ -1,4 +1,5 @@
 import Toybox.WatchUi;
+import Toybox.Time;
 
 // Menu2 input for main screen menus (reference: BreastfeedTrackerMenuInputDelegate + Menu2).
 class BabyRoutineMenu2InputDelegate extends WatchUi.Menu2InputDelegate {
@@ -12,13 +13,44 @@ class BabyRoutineMenu2InputDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item) {
         var id = item.getId();
+        var feedingType = FeedingActions.menuFeedingType(id);
+        if (feedingType != null) {
+            (new FeedingActions()).completeMenuFeeding(feedingType, false);
+            return;
+        }
+        var diaperType = DiaperActions.typeForMenu(id);
+        if (_screen == 2 && diaperType != null) {
+            (new DiaperActions()).completeAddDiaper(diaperType);
+            HapticHelper.subtleActionPulse();
+            WatchUi.popView(WatchUi.SLIDE_DOWN);
+            return;
+        }
 
         if (id == :undoLast) {
-            if ((new FeedingStore()).undoLastForScreen(_screen)) {
+            var undone = _screen == 3 ? (new SleepStore()).undoLast() : (new FeedingStore()).undoLastForScreen(_screen);
+            if (undone) {
                 HapticHelper.subtleActionPulse();
             }
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             WatchUi.requestUpdate();
+            return;
+        }
+
+        if (id == :startSleepManual || id == :endSleepManual) {
+            ManualAddFlow.openTimeSelector(id == :startSleepManual ? :sleepStart : :sleepEnd, 1);
+            return;
+        }
+
+        if (id == :startSleep || id == :endSleep) {
+            var store = new SleepStore();
+            var saved = id == :startSleep ? store.startAt(Time.now().value()) : store.endAt(Time.now().value());
+            if (saved) {
+                HapticHelper.subtleActionPulse();
+                WatchUi.popView(WatchUi.SLIDE_DOWN);
+                WatchUi.requestUpdate();
+            } else {
+                SleepError.show();
+            }
             return;
         }
 
@@ -32,18 +64,12 @@ class BabyRoutineMenu2InputDelegate extends WatchUi.Menu2InputDelegate {
         if (id == :addManually) {
             HapticHelper.subtleActionPulse();
             if (_screen == 2) {
-                ManualAddFlow.openTimeSelector(4, 1);
+                WatchUi.pushView(MainMenuBuilder.buildManualDiaperTypeMenu(),
+                    new ManualDiaperTypeDelegate(2), WatchUi.SLIDE_UP);
             } else {
                 var manualTypes = MainMenuBuilder.buildManualFeedingTypeMenu();
                 WatchUi.pushView(manualTypes, new ManualFeedingTypeDelegate(), WatchUi.SLIDE_UP);
             }
-            return;
-        }
-
-        if (id == :addDiaper) {
-            (new DiaperActions()).completeAddDiaper();
-            HapticHelper.subtleActionPulse();
-            WatchUi.popView(WatchUi.SLIDE_DOWN);
             return;
         }
 
@@ -52,6 +78,8 @@ class BabyRoutineMenu2InputDelegate extends WatchUi.Menu2InputDelegate {
             var hm;
             if (_screen == 2) {
                 hm = HistoryView.build(:diaperOnly);
+            } else if (_screen == 3) {
+                hm = HistoryView.build(:sleepOnly);
             } else {
                 hm = HistoryView.build(:feedingOnly);
             }

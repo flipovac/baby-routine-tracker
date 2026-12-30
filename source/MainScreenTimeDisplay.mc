@@ -43,6 +43,17 @@ class MainScreenTimeDisplay {
         var amPmText = parts[1];
 
         var centerX = screenWidth / 2;
+        if (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_SEMI_OCTAGON) {
+            // Keep the clock to the left of the Instinct's upper-right inset.
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+            var label = timeText;
+            if (amPmText.length() > 0) {
+                label += " " + amPmText;
+            }
+            dc.drawText(screenWidth * 32 / 100, screenHeight * 13 / 100,
+                Graphics.FONT_TINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
+        }
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_BLACK);
 
         if (amPmText.length() == 0) {
@@ -75,5 +86,11 @@ class MainScreenTimeDisplay {
             timeText,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
+    }
+
+    function drawLogHint(dc, w, h, text) {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.drawText(w / 2, h * 37 / 100, Graphics.FONT_TINY, text,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

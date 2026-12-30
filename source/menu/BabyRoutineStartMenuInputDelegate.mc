@@ -8,21 +8,9 @@ class BabyRoutineStartMenuInputDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item) {
-        var id = item.getId();
-
-        if (id == :feedLeft) {
-            (new FeedingActions()).completeMenuFeeding(1);
-            HapticHelper.subtleActionPulse();
-            return;
-        }
-        if (id == :feedBottle) {
-            (new FeedingActions()).completeMenuFeeding(3);
-            HapticHelper.subtleActionPulse();
-            return;
-        }
-        if (id == :feedRight) {
-            (new FeedingActions()).completeMenuFeeding(2);
-            HapticHelper.subtleActionPulse();
+        var feedingType = FeedingActions.menuFeedingType(item.getId());
+        if (feedingType != null) {
+            (new FeedingActions()).completeMenuFeeding(feedingType, true);
             return;
         }
 
