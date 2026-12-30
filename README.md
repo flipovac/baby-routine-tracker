@@ -2,7 +2,7 @@
 
 **Current version: v1.2**
 
-Baby Routine is a **Garmin Connect IQ** watch app for logging **feeding** (left, bottle, right) and **diaper** changes on the wrist - quick, on-device, no phone required. On the watch it shows up as **Baby Routine**.
+Baby Routine is a **Garmin Connect IQ** watch app for logging **feeding**, **diaper changes**, and **sleep** on the wrist. On the watch it shows up as **Baby Routine**.
 
 **What's new in v1.2**
 
@@ -12,6 +12,8 @@ Baby Routine is a **Garmin Connect IQ** watch app for logging **feeding** (left,
 
 **Store:** [Baby Routine on Garmin Connect IQ](https://apps.garmin.com/apps/1668307c-8455-466e-8dfd-ae30a4a37915)
 
+The version and store link above refer to the original project. This fork’s `all-features` branch adds Instinct 2 support, sleep tracking, diaper types, and configurable feeding choices. It was compile-checked for Instinct 2 and Venu 3 with stand-in device metadata; physical-watch testing is still pending.
+
 ---
 
 ## Features
@@ -20,12 +22,12 @@ Baby Routine is a **Garmin Connect IQ** watch app for logging **feeding** (left,
 - **Feed type switches** - In **Settings → Enable feed types**, turn individual feeding choices on or off. Breast is used in Breast mode; Left and Right are used in Left / Right mode. Disabling a type hides it from new and manual entries without changing history.
 - **Diaper screen** - Choose **Pee**, **Poop**, or **Both** from the main button or menu. **Long-press** the diaper button to choose a type and add it manually. Older unspecified entries remain labeled **Diaper**.
 - **Sleep screen** - Start a sleep now or choose a time today. When the latest sleep is open, end it now or choose a time today, or start a new sleep and leave the earlier one open. The end cannot precede its start; manual starts cannot precede the latest recorded start. Only the latest open sleep can be ended.
-- **Manual entry** - From the menu, **Add manually** (feeding type first on the feeding screen, or straight to the time picker on the diaper screen). Entries are stored with the time you pick and stay **sorted by time** in the log.
+- **Manual entry** - On Feeding or Diaper, choose **Add manually**, select a type, then pick a time from today. On Sleep, use **Start manually** or **End manually**.
 - **Three screens** - Swipe or use the watch controls to move between Feeding, Diaper, and Sleep; dots show which screen you're on.
-- **Menu** - Undo, **Start** (feeding types) or **Add diaper**, **Add manually**, **History** (for the current screen), **History (all)**, **Settings**, **How it works**, and **About**. Open it with the **Menu** button, **swipe left**, or **Enter** where that applies.
+- **Menu** - Log an event, undo the latest action, view history, or change settings. Open it with the **Menu** button, **swipe left**, or **Select** where supported.
 - **Default start screen** - In **Settings**, choose whether the app opens on **Feeding** or **Diaper**.
 - **History** - Filtered lists by screen, or a combined timeline; grouped by day with **entry counts** per day.
-- **Undo** - Removes the latest entry that matches the **screen you're on** (feedings vs diapers), not "whatever was last in the whole log."
+- **Undo** - On Feeding and Diaper, removes the latest entry for that screen. On Sleep, it clears the latest sleep’s end time if it has one; otherwise it removes that sleep entry.
 - **Glance** - On watches that support it, a compact summary of the **most recent valid** feeding or diaper lines (skips bad or partial store rows if any appear).
 - **Time** - Clock and list times follow the watch's **12h / 24h** setting.
 - **Haptics** - Light feedback on some actions when the hardware supports it.
@@ -40,16 +42,17 @@ The app targets a **broad set of current Garmin watches** (dozens of models - th
 ### Instinct 2 buttons
 
 - Press **UP** or **DOWN** to switch between Feeding, Diaper, and Sleep.
-- Press **GPS** (the upper-right Select button) to open the current screen's menu. Use **UP/DOWN** to highlight **Left**, **Bottle**, **Right**, **Pee**, **Poop**, or **Both**, then press **GPS** again to log it.
+- Press **GPS** (the upper-right Select button) to open the current screen’s menu. Use **UP/DOWN** to highlight a choice, then press **GPS** to select it.
 - For an earlier time today, choose **Add manually**, then the type. Use **UP/DOWN** to adjust the time and **GPS** to advance or save. **BACK** cancels the time picker.
 - **History** and **Undo last** are in the same menu.
 - On the Sleep screen, **Start sleep** and **End sleep** use the current time; **Start manually** and **End manually** select a time today. Ending is offered only for the latest open sleep. Starting another leaves the previous sleep open, and only the latest can be ended. Sleep **Undo last** reopens an ended sleep, or removes its start if already open.
+- The round subscreen identifies the current screen with a bottle, droplet, or moon. These icons are specific to the `all-features` branch.
 
 ---
 
 ## How it works
 
-Open the app and you're on **Feeding** or **Diaper**, depending on your **default** (or the last flow you used). **Tap** the circles or the diaper control to log **now**. **Long-press** those same targets when you need a **past time today** (manual entry opens a time picker you drive with keys, swipes, or drag). **Swipe** between the two main screens. **Open the menu** for undo, history, settings, **Add manually**, and the short help screen. **Tap the lower half** of the main screens to jump to **history** for that screen.
+On touch watches, tap a feeding circle to log it, tap the diaper control to choose a type, or tap the top half of Sleep to open its menu. Food is in the feeding menu under **Start**. Long-press a feeding or diaper control for manual entry. Swipe up or down to switch screens, swipe left to open the menu, or tap the lower half for the current screen’s history.
 
 First run can show **two light overlays** in order: one points at opening the menu, the next mentions **long-press** for manual add. After that, they stay out of the way. For full wording, open **How it works** in the menu.
 
